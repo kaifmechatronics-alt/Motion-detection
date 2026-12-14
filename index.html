@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Pak Secure – ESP32 PIR Motion Detection System</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&amp;family=IBM+Plex+Sans:wght@400;600&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" media="print" onload="this.media='all'" rel="stylesheet"/>
+<style>
+:root{--bg:#f3f2ee;--surface:#fff;--ink:#16181d;--muted:#5d6370;--line:#c9c6bd;--accent:#b3122e;--sig:#1a5fd0;--ok:#1b7a43;--warn:#b86e00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101216;--surface:#181b21;--ink:#e8e9ec;--muted:#9aa0ac;--line:#333843;--accent:#ff4d66;--sig:#6aa2ff;--ok:#4cc27d;--warn:#f0a73c}}
+:root[data-theme=dark]{--bg:#101216;--surface:#181b21;--ink:#e8e9ec;--muted:#9aa0ac;--line:#333843;--accent:#ff4d66;--sig:#6aa2ff;--ok:#4cc27d;--warn:#f0a73c}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.65 "IBM Plex Sans",system-ui,sans-serif;display:grid;grid-template-columns:240px 1fr}
+nav{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:100vh;padding:24px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font:13px "IBM Plex Mono",monospace}
+nav b{font:700 20px "Archivo",sans-serif;font-stretch:75%;margin-bottom:12px}
+nav a{color:var(--muted);text-decoration:none;padding:4px 6px;border-left:2px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--accent)}
+main{max-width:1180px;padding:32px 28px 80px}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+.eb{font:600 12px "IBM Plex Mono",monospace;color:var(--accent)}
+h1{font:800 clamp(40px,7vw,68px)/.95 "Archivo",sans-serif;font-stretch:70%;margin:8px 0}
+h2{font:700 38px/1.1 "Archivo",sans-serif;font-stretch:75%;margin:4px 0 14px}
+p{max-width:70ch}.mut{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:16px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{font:600 12px "IBM Plex Mono",monospace;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.sc{overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px}
+.card b{font:600 13px "IBM Plex Mono",monospace;color:var(--sig)}
+code,pre{font:13px "IBM Plex Mono",monospace}
+pre{background:var(--surface);border:1px solid var(--line);padding:10px;overflow-x:auto;margin:8px 0}
+svg{max-width:100%;height:auto;background:var(--surface);border:1px solid var(--line)}
+svg text{font:12px "IBM Plex Mono",monospace;fill:var(--ink)}
+.bx{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}.ln{stroke:var(--sig);stroke-width:1.5;fill:none}.pw{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 3;fill:none}
+button{font:600 15px "IBM Plex Mono",monospace;background:var(--surface);color:var(--ink);border:1px solid var(--ink);padding:10px 15px;cursor:pointer}
+button[aria-pressed=true],button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#c3{width:100%;height:620px;background:#0f1319;border:1px solid var(--line)}
+.dev{display:grid;grid-template-columns:1fr 1fr;gap:16px}#im{height:150px!important;font-size:15px}
+.scr{background:#0c1117;color:#cfe7d6;padding:12px;font:13px "IBM Plex Mono",monospace;min-height:340px;font-size:15px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#333;margin-right:6px;vertical-align:middle}
+.dot.l{background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}.dot.b{background:#ffb020;box-shadow:0 0 8px #ffb020}
+#log{height:230px;overflow:auto;margin-top:8px;color:#9fd4b0}
+input[type=number]{width:90px;font:13px "IBM Plex Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:3px}
+.bar{display:flex;height:16px;margin-top:8px;border:1px solid var(--line)}
+@media(max-width:900px){body{display:block}nav{position:sticky;height:auto;flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--line);background:var(--bg);z-index:5;padding:10px}nav b{display:none}nav a{white-space:nowrap}.dev{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<nav><b>Pak Secure</b><a href="#s1">01 · Overview</a><a href="#s2">02 · Design approach</a><a href="#s3">03 · Architecture</a><a href="#s4">04 · Block diagram</a><a href="#s5">05 · Flowcharts</a><a href="#s6">06 · Specs</a><a href="#s7">07 · Hardware model</a><a href="#s8">08 · Virtual demo</a><a href="#s9">09 · Bill of materials</a><a href="#s10">10 · Live dashboard</a><a href="#s11">11 · Support</a></nav>
+<main>
+<section id="s1"><div class="eb">01 · Overview</div><h1>Pak Secure</h1>
+<p>A low-cost, ESP32-based motion-detection security system for homes, rooms and small offices. An HC-SR501 PIR sensor detects movement; the controller activates an LED and an active buzzer, then reports events to a Wi-Fi dashboard.</p>
+<p class="mut"><code>Doc PS-001 · Rev A · 23 Nov 2026 · Air University, Section A</code><br/>Team: Muhammad Kaif Abdul Raffay Furqan (2600871), Usman Ghani (2600793), Muhammad Uzair Khan (2600862). Supervisor: to be added.</p>
+<div class="cards"><div class="card"><b>OBJ 1</b><br/>Detect motion with an HC-SR501 PIR sensor and flag it to the ESP32.</div><div class="card"><b>OBJ 2</b><br/>Send a motion event to the monitoring dashboard.</div><div class="card"><b>OBJ 3</b><br/>Switch an LED and an active buzzer on detection, and show events on a Wi-Fi dashboard.</div></div>
+<div class="sc"><table><tr><th>Item</th><th>Benchtop prototype</th><th>Full-scale system</th></tr><tr><td>Motion sensing</td><td>1 PIR sensor</td><td>Multiple PIR zones</td></tr><tr><td>Sensing</td><td>1 PIR sensor</td><td>Multiple PIR zones</td></tr><tr><td>Alerts</td><td>LED, buzzer, local dashboard</td><td>Mobile push, cloud storage</td></tr><tr><td>Power</td><td>USB 5 V</td><td>Mains with battery backup</td></tr></table></div></section>
+<section id="s2"><div class="eb">02 · Design approach</div><h2>Design approach</h2>
+<p>Keep the node simple: the PIR sensor gives a digital trigger, so the ESP32 needs no analogue processing. The LED is driven through a current-limiting resistor, and the active buzzer is switched through an NPN transistor so the GPIO pin does not carry buzzer current. The website can receive event updates through Firebase Realtime Database when the project Firebase configuration is added.</p>
+<div class="sc"><table><tr><th>Was</th><th>Now</th></tr><tr><td>Motion detection/video functionality removed from the project scope</td><td>Prototype detects motion and activates LED/buzzer alerts; event reporting is provided by the dashboard</td></tr><tr><td>Buzzer wired straight to a GPIO</td><td>Buzzer driven by an NPN transistor (2N2222 or BC547)</td></tr><tr><td>Member name written two ways</td><td>Muhammad Uzair Khan everywhere</td></tr><tr><td>Wi-Fi described as optional or future</td><td>Local Wi-Fi dashboard is part of the prototype</td></tr></table></div></section>
+<section id="s3"><div class="eb">03 · Architecture</div><h2>Layered architecture</h2>
+<div class="sc"><svg aria-label="Layered architecture" role="img" viewbox="0 0 640 250" width="900">
+<rect class="bx" height="50" width="600" x="20" y="15"></rect><text x="40" y="45">Layer 4 · Web dashboard (browser)</text><text x="400" y="45">HTTP / JSON</text>
+<rect class="bx" height="50" width="600" x="20" y="75"></rect><text x="40" y="105">Layer 3 · Network (ESP32 Wi-Fi, web server)</text><text x="400" y="105">802.11 b/g/n</text>
+<rect class="bx" height="50" width="600" x="20" y="135"></rect><text x="40" y="165">Layer 2 · Firmware (Arduino IDE)</text><text x="400" y="165">GPIO · event reporting</text>
+<rect class="bx" height="45" width="600" x="20" y="195"></rect><text x="40" y="222">Layer 1 · Hardware: PIR, ESP32, LED, transistor, buzzer</text></svg></div>
+<div class="sc"><table><tr><th>Link</th><th>Protocol</th></tr><tr><td>PIR to ESP32</td><td>Digital GPIO input (HIGH on motion)</td></tr><tr><td>ESP32 to LED and buzzer</td><td>Digital GPIO output</td></tr><tr><td>ESP32 to dashboard</td><td>HTTP over Wi-Fi, JSON events</td></tr></table></div></section>
+<section id="s4"><div class="eb">04 · Block diagram</div><h2>Block diagram</h2>
+<div class="sc"><svg aria-label="Block diagram" role="img" viewbox="0 0 660 300" width="900">
+<rect class="bx" height="50" width="120" x="20" y="30"></rect><text x="38" y="60">PIR HC-SR501</text>
+<rect class="bx" height="90" width="150" x="260" y="100"></rect><text x="285" y="140">ESP32 development board</text><text x="285" y="158">(MCU + Wi-Fi)</text>
+<rect class="bx" height="50" width="120" x="20" y="130"></rect><text x="40" y="160">220 Ω + LED</text>
+<rect class="bx" height="45" width="130" x="500" y="20"></rect><text x="520" y="48">LED + 220 Ω</text>
+<rect class="bx" height="45" width="130" x="500" y="100"></rect><text x="515" y="128">Transistor + buzzer</text>
+<rect class="bx" height="50" width="130" x="500" y="200"></rect><text x="520" y="230">Web dashboard</text>
+<rect class="bx" height="40" width="150" x="260" y="240"></rect><text x="280" y="265">USB 5 V supply</text>
+<path class="ln" d="M140 55H200V120H260"></path><text x="150" y="48">OUT (GPIO)</text>
+<path class="ln" d="M140 155H260"></path><text x="150" y="148">LED signal</text>
+<path class="ln" d="M410 120H455V42H500"></path><path class="ln" d="M410 140H500"></path><path class="ln" d="M410 170H455V225H500"></path><text x="425" y="200">Wi-Fi</text>
+<path class="pw" d="M335 240V190"></path><text x="345" y="222">5 V power</text></svg></div>
+<p class="mut">Solid blue lines carry signals. The dashed red line carries power.</p></section>
+<section id="s5"><div class="eb">05 · Flowcharts</div><h2>Flowcharts</h2>
+<div class="row" role="tablist"><button aria-pressed="true" data-f="0">Main flow</button><button aria-pressed="false" data-f="1">Alert flow</button><button aria-pressed="false" data-f="2">Fault flow</button></div>
+<div class="sc" id="fl"></div><p class="mut" id="fc"></p></section>
+<section id="s6"><div class="eb">06 · System design and specs</div><h2>Hardware and web specs</h2>
+<div class="sc"><table><tr><th>Component</th><th>Interface</th><th>Function</th><th>Operating rule</th></tr>
+<tr><td>HC-SR501 PIR</td><td>GPIO input</td><td>Detects movement</td><td>Wait about 30–60 s after power-up before trusting output</td></tr>
+<tr><td>ESP32 development board</td><td>GPIO, Wi-Fi</td><td>Reads PIR input and controls LED/buzzer alerts</td><td>Use verified board pin labels; do not assume physical pin numbers</td></tr>
+<tr><td>LED + 220 Ω</td><td>GPIO output</td><td>Visual alert</td><td>On while alarm is active</td></tr>
+<tr><td>Active buzzer</td><td>GPIO via transistor</td><td>Audible alert</td><td>On for 3 s per event</td></tr>
+<tr><td>Web dashboard</td><td>HTTP</td><td>Shows motion state, alert outputs and event history</td><td>Listens for Firebase Realtime Database updates</td></tr></table></div>
+<p>GPIO assignment: pending final verification. The proposal lists GPIO 1/2/14, while the later wiring illustration shows GPIO 4/5/6. Do not upload firmware until the actual breadboard connections and board pin labels are confirmed.</p>
+
+<p>Example motion event (<code>EVT-001</code>):</p><pre>{"id":"EVT-001","type":"motion","t":"2026-11-23T10:15:02","alarm":true}</pre></section>
+<section id="s7"><div class="eb">07 · Hardware model</div><h2>Hardware model</h2>
+<div class="row"><button data-v="iso">Iso</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="back">Back</button><button data-v="top">Top</button><button aria-pressed="false" id="ex">Exploded</button><button class="on" data-m="solid">Solid</button><button data-m="xray">X-ray</button><button data-m="wire">Wireframe</button></div>
+<div aria-label="3D model of the Pak Secure node" id="c3" role="img"></div><p class="mut" id="pl">Drag to orbit. Parts: ESP32 board, PIR sensor, LED, resistor, transistor, buzzer and breadboard.</p><p class="mut">Works offline: if the internet is unavailable, a built-in renderer draws the model.</p></section>
+<section id="s8"><div class="eb">08 · Virtual demo</div><h2>Virtual demo</h2>
+<div class="row"><button id="mv">Trigger motion</button><button id="rs">Reset</button></div>
+<div class="dev"><div class="scr"><div><span class="dot" id="dl"></span>LED   <span class="dot" id="db"></span>Buzzer</div><div id="st" style="margin-top:8px">State: armed</div><div id="im" style="margin-top:8px;border:1px dashed #456;height:90px;display:grid;place-items:center">No motion event yet</div></div>
+<div class="scr"><div>Event log</div><div id="log"></div></div></div></section>
+<section id="s9"><div class="eb">09 · Bill of materials</div><h2>Bill of materials</h2>
+<p class="mut">Prices below are placeholder estimates. Replace them with real local prices (Daraz or a local shop) before submitting; the total updates as you type.</p>
+<div class="sc"><table id="bm"><tr><th>Item</th><th>Qty</th><th>Unit (PKR)</th><th>Total (PKR)</th></tr></table></div><div class="bar" id="bb"></div></section>
+<section id="s10"><div class="eb">10 · Live dashboard</div><h2>Live motion dashboard</h2>
+<p>When Firebase Realtime Database is configured, this panel displays the latest motion state and the most recent events sent by the ESP32. Until the Firebase settings are supplied, the dashboard remains in preview mode and the virtual demo above is local only.</p>
+<div class="cards"><div class="card"><b>CONNECTION</b><div id="fbConnection">Not configured</div></div><div class="card"><b>MOTION</b><div id="fbMotion">Waiting for Firebase</div></div><div class="card"><b>LED</b><div id="fbLed">—</div></div><div class="card"><b>BUZZER</b><div id="fbBuzzer">—</div></div></div>
+<div class="sc"><table><thead><tr><th>Timestamp</th><th>Motion</th><th>LED</th><th>Buzzer</th></tr></thead><tbody id="fbEvents"><tr><td colspan="4">No Firebase events received.</td></tr></tbody></table></div>
+<h3>Firebase configuration required</h3><p class="mut">Create a Firebase project, enable Realtime Database, then paste the web app configuration into the marked block in this HTML. Do not publish database write rules that allow unrestricted public access. The ESP32 must authenticate or use a restricted short-lived token/rules strategy before writing events.</p>
+<pre id="firebaseGuide">Database paths expected by this page:
+/pakSecure/current  → { motion: true, led: true, buzzer: true, timestamp: "2026-12-14T12:00:00Z" }
+/pakSecure/events/{eventId} → { motion: true, led: true, buzzer: true, timestamp: "..." }</pre>
+</section><section id="s11"><div class="eb">11 · Support</div><h2>Support our project</h2><p>If you would like to support the student project, use the Easypaisa account details below. Please verify the recipient name in your payment app before confirming a transfer.</p><div class="card"><b>EASYPAISA</b><p>Account holder: Muhammad Kaif Abdul Rafeh Furqan</p><p>Mobile number: <strong>03124081243</strong></p><p class="mut">The official QR image was shared in the conversation but is not present as a separate downloadable project file here. Add that original QR image to this section before publishing, rather than substituting a generic QR code.</p></div></section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// flowcharts
+const F=[["Start","Warm up PIR","Read PIR pin","Motion?","Alarm on 3 s","Log event"],["Event","LED on","Buzzer on","Wait 3 s","Alarm off","Hold off 5 s"],["Wi-Fi lost","Retry 3 times","Success?","Keep logging locally","Resume dashboard"]];
+const C=["Main loop: warm up, poll the PIR pin, then activate alerts and log motion.","Alert path: LED and buzzer run for 3 s, then a 5 s hold-off stops repeat triggers.","Fault path: retry Wi-Fi three times, then keep logging locally until the link returns."];
+function fl(i){const a=F[i];let s='<svg viewBox="0 0 '+(a.length*110+20)+' 90" width="'+(a.length*110+20)+'" role="img" aria-label="Flowchart">';a.forEach((t,k)=>{s+='<rect class="bx" x="'+(10+k*110)+'" y="25" width="95" height="40"/><text x="'+(16+k*110)+'" y="49" style="font-size:10px">'+t+'</text>';if(k)s+='<path class="ln" d="M'+(k*110-5)+' 45h15"/>'});$('#fl').innerHTML=s+'</svg>';$('#fc').textContent=C[i];$$('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==i))}
+$$('[data-f]').forEach(b=>b.onclick=()=>fl(+b.dataset.f));fl(0);
+// 3D (Three.js when available, built-in canvas renderer when offline)
+const el=$('#c3');let ex=false,mode='solid',setView,applyEx,applyMode,pick;
+const PD=[['b',0,-1,0,6,.3,10,'#dddddd',-1,'Breadboard'],['b',0,-.6,-2,2.4,.25,4,'#1d3b6e',0,'ESP32 development board'],['c',0,.2,2.2,.8,.9,0,'#f2f2f2',1.5,'PIR dome'],['b',0,-.7,2.2,1.8,.2,1.8,'#1f7a43',.5,'PIR board'],['c',-2,-.6,.5,.25,.5,0,'#ff3b3b',1.5,'LED'],['c',2,-.5,.5,.5,.6,0,'#333333',1.5,'Buzzer']];
+const VW={iso:[.8,.5],front:[0,.05],side:[1.57,.05],back:[3.14,.05],top:[0,1.5]};
+if(window.THREE&&THREE.OrbitControls){
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(el.clientWidth,el.clientHeight);el.appendChild(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,el.clientWidth/el.clientHeight,.1,100);const oc=new THREE.OrbitControls(cam,R.domElement);
+S.add(new THREE.AmbientLight(0xffffff,.7));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(5,8,6);S.add(dl);
+const P=PD.map(d=>{const g=d[0]=='b'?new THREE.BoxGeometry(d[4],d[5],d[6]):new THREE.CylinderGeometry(d[4],d[4],d[5],24);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:d[7]}));m.position.set(d[1],d[2],d[3]);m.userData={y0:d[2],ey:d[8],n:d[9]};S.add(m);return m});
+setView=k=>{const [y,p]=VW[k],r=16;cam.position.set(r*Math.sin(y)*Math.cos(p),r*Math.sin(p)+.5,r*Math.cos(y)*Math.cos(p));oc.target.set(0,0,0);oc.update()};
+applyEx=()=>P.forEach(m=>m.position.y=m.userData.y0+(ex?m.userData.ey*1.5:0));
+applyMode=()=>P.forEach(m=>{m.material.wireframe=mode=='wire';m.material.transparent=mode=='xray';m.material.opacity=mode=='xray'?.35:1});
+const rc=new THREE.Raycaster(),mp=new THREE.Vector2();R.domElement.onclick=e=>{const r=R.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mp,cam);const h=rc.intersectObjects(P)[0];if(h)$('#pl').textContent='Part: '+h.object.userData.n};
+addEventListener('resize',()=>{R.setSize(el.clientWidth,el.clientHeight);cam.aspect=el.clientWidth/el.clientHeight;cam.updateProjectionMatrix()});
+(function a(){requestAnimationFrame(a);R.render(S,cam)})();
+}else{
+const cv=document.createElement('canvas');el.appendChild(cv);const g=cv.getContext('2d');let W,H,yaw=.8,pit=.5,dist=18,ctr=[];
+const rs=()=>{W=cv.width=el.clientWidth;H=cv.height=el.clientHeight;draw()};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const BF=[[0,1,2,3,.55],[4,5,6,7,.8],[0,1,5,4,.45],[2,3,7,6,.95],[0,3,7,4,.65],[1,2,6,5,.7]];
+function faces(d,oy){const [t,x,y0,z,a,b,c,col,,]=d,y=y0+oy,f=[];
+if(t=='b'){const hx=a/2,hy=b/2,hz=c/2,v=[];[-1,1].forEach(sy=>{[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(q=>v.push([x+q[0]*hx,y+sy*hy,z+q[1]*hz]))});
+// bottom 0-3, top 4-7
+[[0,1,2,3,.4],[4,5,6,7,1],[0,1,5,4,.6],[2,3,7,6,.8],[1,2,6,5,.7],[0,3,7,4,.5]].forEach(q=>f.push({p:[v[q[0]],v[q[1]],v[q[2]],v[q[3]]],s:q[4],c:col}))}
+else{const n=14,r=a,h=b/2;for(let i=0;i<n;i++){const a0=i/n*6.283,a1=(i+1)/n*6.283,s=.55+.4*Math.cos((a0+a1)/2-yaw*0+.8);f.push({p:[[x+r*Math.cos(a0),y-h,z+r*Math.sin(a0)],[x+r*Math.cos(a1),y-h,z+r*Math.sin(a1)],[x+r*Math.cos(a1),y+h,z+r*Math.sin(a1)],[x+r*Math.cos(a0),y+h,z+r*Math.sin(a0)]],s,c:col})}
+const cap=yy=>{const p=[];for(let i=0;i<n;i++)p.push([x+r*Math.cos(i/n*6.283),yy,z+r*Math.sin(i/n*6.283)]);return p};f.push({p:cap(y+h),s:1,c:col},{p:cap(y-h),s:.4,c:col})}
+return f}
+function pr(p){const x1=p[0]*Math.cos(yaw)-p[2]*Math.sin(yaw),z1=p[0]*Math.sin(yaw)+p[2]*Math.cos(yaw),y2=p[1]*Math.cos(pit)-z1*Math.sin(pit),z2=p[1]*Math.sin(pit)+z1*Math.cos(pit),k=H*1.5/(dist-z2);return[W/2+x1*k,H/2-y2*k,z2]}
+function draw(){if(!W)return;g.clearRect(0,0,W,H);g.fillStyle='#0f1319';g.fillRect(0,0,W,H);const all=[];ctr=[];
+PD.forEach(d=>{const oy=ex?d[8]*1.5:0;faces(d,oy).forEach(f=>{const q=f.p.map(pr);all.push({q,z:q.reduce((s,a)=>s+a[2],0)/q.length,s:f.s,c:f.c})});const c=pr([d[1],d[2]+oy,d[3]]);ctr.push({x:c[0],y:c[1],n:d[9]})});
+all.sort((a,b)=>a.z-b.z);
+all.forEach(f=>{g.beginPath();f.q.forEach((a,i)=>i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1]));g.closePath();
+if(mode!='wire'){const c=rgb(f.c).map(v=>Math.round(v*f.s));g.globalAlpha=mode=='xray'?.3:1;g.fillStyle='rgb('+c+')';g.fill();g.globalAlpha=1}
+g.strokeStyle=mode=='wire'?'#6aa2ff':'rgba(255,255,255,.25)';g.lineWidth=1;g.stroke()});
+g.fillStyle='#e8e9ec';g.font='12px monospace';ctr.forEach(c=>g.fillText(c.n,c.x+8,c.y-8))}
+setView=k=>{[yaw,pit]=VW[k];draw()};applyEx=draw;applyMode=draw;
+let dr=null,mv=0;cv.style.touchAction='none';
+cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];mv=0;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr[0],dy=e.clientY-dr[1];mv+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.01;pit=Math.max(-1.5,Math.min(1.5,pit+dy*.01));dr=[e.clientX,e.clientY];draw()};
+cv.onpointerup=e=>{dr=null;if(mv<5){const r=cv.getBoundingClientRect();let b=null,bd=1e9;ctr.forEach(c=>{const d=Math.hypot(c.x-(e.clientX-r.left),c.y-(e.clientY-r.top));if(d<bd){bd=d;b=c}});if(b&&bd<60)$('#pl').textContent='Part: '+b.n}};
+cv.onwheel=e=>{e.preventDefault();dist=Math.max(8,Math.min(40,dist+e.deltaY*.02));draw()};
+addEventListener('resize',rs);rs();$('#pl').textContent='Offline renderer active. Drag to orbit, scroll to zoom, click a part to name it.';
+}
+$$('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+$('#ex').onclick=e=>{ex=!ex;e.target.setAttribute('aria-pressed',ex);applyEx()};
+$$('[data-m]').forEach(b=>b.onclick=()=>{$$('[data-m]').forEach(x=>x.classList.toggle('on',x==b));mode=b.dataset.m;applyMode()});
+setView('iso');
+// demo
+let n=0,busy=false;const lg=m=>{$('#log').innerHTML+=new Date().toLocaleTimeString()+' '+m+'<br>';$('#log').scrollTop=1e5};
+$('#mv').onclick=()=>{if(busy){lg('ignored: hold-off active');return}busy=true;n++;const id='EVT-'+String(n).padStart(3,'0');
+lg('PIR HIGH → '+id);$('#st').textContent='State: ALARM';$('#dl').classList.add('l');$('#db').classList.add('b');$('#im').textContent='Motion event '+id+' recorded';
+lg('{"id":"'+id+'","type":"motion","motion":true,"led":true,"buzzer":true}');
+setTimeout(()=>{$('#dl').classList.remove('l');$('#db').classList.remove('b');$('#st').textContent='State: hold-off';lg('alarm off')},3000);
+setTimeout(()=>{busy=false;$('#st').textContent='State: armed'},5000)};
+$('#rs').onclick=()=>{n=0;busy=false;$('#log').innerHTML='';$('#im').textContent='No motion event yet';$('#st').textContent='State: armed'};
+// BOM
+const B=[["ESP32 development board",1,3500],["HC-SR501 PIR sensor",1,250],["LED",1,10],["Active buzzer",1,50],["220 Ω resistor",1,5],["NPN transistor (2N2222)",1,20],["Breadboard",1,350],["Jumper wires (pack)",1,250],["USB cable and supply",1,300]];
+function bom(){const t=$('#bm');t.innerHTML='<tr><th>Item</th><th>Qty</th><th>Unit (PKR)</th><th>Total (PKR)</th></tr>';let sum=0,bar='';const col=['#b3122e','#1a5fd0','#1b7a43','#b86e00','#7a4fc2','#2a9d9d','#888','#c45a9a','#555'];
+B.forEach((r,i)=>{const tr=t.insertRow();tr.innerHTML='<td>'+r[0]+'</td><td>'+r[1]+'</td><td><input type="number" min="0" value="'+r[2]+'" aria-label="Unit price '+r[0]+'"></td><td>'+r[1]*r[2]+'</td>';tr.querySelector('input').onchange=e=>{B[i][2]=+e.target.value||0;bom()};sum+=r[1]*r[2]});
+B.forEach((r,i)=>bar+='<div title="'+r[0]+'" style="width:'+(sum?r[1]*r[2]/sum*100:0)+'%;background:'+col[i]+'"></div>');
+t.insertRow().innerHTML='<td colspan="3"><b>Total</b></td><td><b>'+sum+'</b></td>';$('#bb').innerHTML=bar}
+bom();
+</script><script type="module">
+// Add your Firebase Web App configuration below after creating the Firebase project.
+const firebaseConfig = null; // Replace null with the Firebase config object from Project settings > Your apps.
+const status = document.getElementById('fbConnection');
+if (firebaseConfig) {
+  try {
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+    const { getDatabase, ref, onValue, query, limitToLast } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js');
+    const app = initializeApp(firebaseConfig); const db = getDatabase(app);
+    status.textContent = 'Connected';
+    onValue(ref(db, 'pakSecure/current'), snap => {
+      const d = snap.val() || {};
+      document.getElementById('fbMotion').textContent = d.motion ? 'MOTION DETECTED' : 'No motion';
+      document.getElementById('fbLed').textContent = d.led ? 'ON' : 'OFF';
+      document.getElementById('fbBuzzer').textContent = d.buzzer ? 'ON' : 'OFF';
+    }, err => { status.textContent = 'Database error: ' + err.message; });
+    onValue(query(ref(db, 'pakSecure/events'), limitToLast(20)), snap => {
+      const body = document.getElementById('fbEvents'); body.replaceChildren();
+      const rows = Object.entries(snap.val() || {}).reverse();
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="4">No events recorded yet.</td></tr>'; return; }
+      for (const [id, d] of rows) {
+        const tr = document.createElement('tr');
+        for (const v of [d.timestamp || id, d.motion ? 'Yes' : 'No', d.led ? 'ON' : 'OFF', d.buzzer ? 'ON' : 'OFF']) { const td=document.createElement('td'); td.textContent=v; tr.append(td); }
+        body.append(tr);
+      }
+    }, err => { status.textContent = 'Database error: ' + err.message; });
+  } catch (e) { status.textContent = 'Firebase setup error: ' + e.message; }
+} else { status.textContent = 'Not configured — preview mode'; }
+</script></body></html>
